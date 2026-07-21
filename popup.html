@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reminder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="extension-wrapper">
+        <!-- Header -->
+        <header class="ext-header">
+            <div class="brand">
+                <i class="fa-solid fa-bell brand-icon"></i>
+                <span class="brand-title">Reminder</span>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-open-create">
+                <i class="fa-solid fa-plus"></i> Add New
+            </button>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="ext-tabs">
+            <button class="tab-btn active" data-tab="reminders">
+                <i class="fa-solid fa-clock"></i> Schedules (<span id="count-active">0</span>)
+            </button>
+            <button class="tab-btn" data-tab="history">
+                <i class="fa-solid fa-list-check"></i> Logs
+            </button>
+            <button class="tab-btn" data-tab="settings">
+                <i class="fa-solid fa-gear"></i> Settings
+            </button>
+        </nav>
+
+        <!-- Main Body Content -->
+        <main class="ext-body">
+            <!-- TAB 1: Reminders List -->
+            <section class="tab-pane active" id="pane-reminders">
+                <div class="reminders-list" id="reminders-list-container">
+                    <!-- Cards injected dynamically -->
+                </div>
+            </section>
+
+            <!-- TAB 2: Activity Logs -->
+            <section class="tab-pane" id="pane-history">
+                <div class="panel-box">
+                    <div class="panel-header">
+                        <span>Recent Notifications</span>
+                        <button class="btn-text" id="btn-clear-logs">Clear Logs</button>
+                    </div>
+                    <div class="logs-list" id="logs-list-container">
+                        <!-- Logs injected dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: Settings (Sound & Volume) -->
+            <section class="tab-pane" id="pane-settings">
+                <form id="settings-form" class="panel-box">
+                    <div class="panel-header">
+                        <span><i class="fa-solid fa-volume-high"></i> Notification Sound Settings</span>
+                    </div>
+
+                    <div class="form-group setting-row">
+                        <div>
+                            <label class="setting-label">Enable Notification Sound</label>
+                            <span class="setting-sub">Play soft chime on notification</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="setting-sound-enabled" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="volume-header">
+                            <label for="setting-volume-slider">Volume Level</label>
+                            <span id="volume-val-display" class="volume-val">50%</span>
+                        </div>
+                        <input type="range" id="setting-volume-slider" class="volume-slider" min="0" max="100" value="50">
+                    </div>
+
+                    <div class="sound-test-box">
+                        <button type="button" class="btn btn-secondary btn-sm btn-block" id="btn-test-sound">
+                            <i class="fa-solid fa-volume-low"></i> 🔊 Play Test Chime
+                        </button>
+                    </div>
+
+                    <div class="form-actions" style="margin-top: 16px;">
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Settings
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal Form (Create / Edit Reminder) -->
+    <div class="modal-backdrop" id="modal-reminder">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h4 id="modal-title"><i class="fa-solid fa-plus-circle"></i> Create Schedule</h4>
+                <button class="btn-close" id="btn-close-modal">&times;</button>
+            </div>
+            <form id="reminder-form">
+                <input type="hidden" id="reminder-id">
+
+                <div class="form-group">
+                    <label for="input-title">Title <span class="req">*</span></label>
+                    <input type="text" id="input-title" class="form-control" placeholder="e.g. Hourly Reminder" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-desc">Details (Optional)</label>
+                    <input type="text" id="input-desc" class="form-control" placeholder="Custom note in notification">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="input-time">Time (24h) <span class="req">*</span></label>
+                        <input type="time" id="input-time" class="form-control" value="00:50" required>
+                    </div>
+
+                    <div class="form-group col-6">
+                        <label for="input-repeat-type">Repeat Pattern</label>
+                        <select id="input-repeat-type" class="form-control">
+                            <option value="hourly">Hourly</option>
+                            <option value="interval_minutes">Every X Minutes</option>
+                            <option value="interval_hours">Every X Hours</option>
+                            <option value="daily">Daily</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group" id="group-interval-minutes" style="display: none;">
+                    <label for="input-interval-min-val">Interval (Minutes)</label>
+                    <select id="input-interval-min-val" class="form-control">
+                        <option value="5">Every 5 Minutes</option>
+                        <option value="10">Every 10 Minutes</option>
+                        <option value="15" selected>Every 15 Minutes</option>
+                        <option value="20">Every 20 Minutes</option>
+                        <option value="30">Every 30 Minutes</option>
+                        <option value="45">Every 45 Minutes</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="group-interval-value" style="display: none;">
+                    <label for="input-interval-val">Interval (Hours)</label>
+                    <select id="input-interval-val" class="form-control">
+                        <option value="2">Every 2 Hours</option>
+                        <option value="3">Every 3 Hours</option>
+                        <option value="4" selected>Every 4 Hours</option>
+                        <option value="6">Every 6 Hours</option>
+                        <option value="8">Every 8 Hours</option>
+                        <option value="12">Every 12 Hours</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Active Weekdays</label>
+                    <div class="chip-row">
+                        <button type="button" class="btn-chip" id="chip-all">All</button>
+                        <button type="button" class="btn-chip" id="chip-weekdays">Mon-Fri</button>
+                        <button type="button" class="btn-chip" id="chip-weekends">Sat-Sun</button>
+                    </div>
+                    <div class="weekdays-grid">
+                        <label class="day-pill"><input type="checkbox" name="weekday" value="0" checked><span>M</span></label>
+                        <label class="day-pill"><input type="checkbox" name="weekday" value="1" checked><span>T</span></label>
+                        <label class="day-pill"><input type="checkbox" name="weekday" value="2" checked><span>W</span></label>
+                        <label class="day-pill"><input type="checkbox" name="weekday" value="3" checked><span>T</span></label>
+                        <label class="day-pill"><input type="checkbox" name="weekday" value="4" checked><span>F</span></label>
+                        <label class="day-pill"><input type="checkbox" name="weekday" value="5" checked><span>S</span></label>
+                        <label class="day-pill"><input type="checkbox" name="weekday" value="6" checked><span>S</span></label>
+                    </div>
+                </div>
+
+                <div class="summary-info" id="summary-box">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span id="summary-text">Triggers every hour at minute 50.</span>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Save Schedule</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Alerts -->
+    <div id="toast-box"></div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
